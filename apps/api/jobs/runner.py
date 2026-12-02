@@ -1,4 +1,10 @@
+from database.session import SessionLocal
+
 from jobs.base import JobBase
+from services.job_monitor_service import (
+    start_execution,
+    finish_execution
+)
 
 
 class JobRunner:
@@ -18,13 +24,39 @@ class JobRunner:
 
         results = []
 
+        db = SessionLocal()
+
         for job in self.jobs:
 
-            result = job.run()
-
-            results.append(
-                result
+            execution = start_execution(
+                db,
+                job.name
             )
+
+            try:
+
+                result = job.run()
+
+                finish_execution(
+                    db,
+                    execution,
+                    result
+                )
+
+                results.append(
+                    result
+                )
+
+            except Exception as error:
+
+                execution.status = "failed"
+                execution.result_json = {
+                    "error": str(error)
+                }
+
+                db.commit()
+
+        db.close()
 
         return results
 
