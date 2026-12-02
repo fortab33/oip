@@ -104,3 +104,39 @@ class Alert(Base):
         JSON,
         nullable=True
     )
+
+
+class JobExecution(Base):
+
+    __tablename__ = "job_executions"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    job_name = Column(
+        String,
+        nullable=False
+    )
+
+    status = Column(
+        String,
+        nullable=False
+    )
+
+    started_at = Column(
+        DateTime,
+        nullable=False
+    )
+
+    finished_at = Column(
+        DateTime,
+        nullable=True
+    )
+
+    result_json = Column(
+        JSON,
+        nullable=True
+    )
