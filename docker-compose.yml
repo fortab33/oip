@@ -1,0 +1,15 @@
+services:
+
+  api:
+    build:
+      context: ./apps/api
+
+    container_name: oip-api
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      APP_NAME: OIP
+      APP_VERSION: 0.1.0
+      ENVIRONMENT: development
