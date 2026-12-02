@@ -16,7 +16,7 @@ def test_create_alert():
         severity="low",
         message="test alert",
         created_at=datetime.utcnow(),
-        metadata={
+        metadata_json={
             "source": "test"
         }
     )
