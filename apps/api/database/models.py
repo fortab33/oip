@@ -64,7 +64,7 @@ class Observation(Base):
         nullable=False
     )
 
-    metadata = Column(
+    metadata_json = Column(
         JSON,
         nullable=True
     )
@@ -100,7 +100,7 @@ class Alert(Base):
         nullable=False
     )
 
-    metadata = Column(
+    metadata_json = Column(
         JSON,
         nullable=True
     )
