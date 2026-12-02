@@ -17,3 +17,23 @@ app = FastAPI(
 app.include_router(
     health_router
 )
+
+
+from api.routes import (
+    observations,
+    alerts,
+    status
+)
+
+
+app.include_router(
+    observations.router
+)
+
+app.include_router(
+    alerts.router
+)
+
+app.include_router(
+    status.router
+)
