@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from sqlalchemy.orm import Session
 
@@ -36,3 +36,30 @@ def get_alerts(
     return db.query(
         Alert
     ).all()
+
+
+@router.get(
+    "/{alert_id}",
+    response_model=AlertSchema
+)
+def get_alert(
+    alert_id: int,
+    db: Session = Depends(get_db)
+):
+
+    alert = db.query(
+        Alert
+    ).filter(
+        Alert.id == alert_id
+    ).first()
+
+
+    if alert is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Alert not found"
+        )
+
+
+    return alert
