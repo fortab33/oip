@@ -2,6 +2,10 @@ from fastapi import FastAPI
 
 from config import settings
 from routes.health import router as health_router
+from database.init_db import init_database
+
+
+init_database()
 
 
 app = FastAPI(
