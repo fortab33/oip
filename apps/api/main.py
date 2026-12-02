@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from config import settings
+from routes.health import router as health_router
 
 
 app = FastAPI(
@@ -9,10 +10,6 @@ app = FastAPI(
 )
 
 
-@app.get("/health")
-def health():
-    return {
-        "status": "ok",
-        "project": settings.app_name,
-        "environment": settings.environment
-    }
+app.include_router(
+    health_router
+)
