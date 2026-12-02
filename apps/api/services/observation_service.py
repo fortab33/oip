@@ -13,7 +13,7 @@ def create_observation(
         field=data["field"],
         value=data["value"],
         observed_at=data["observed_at"],
-        metadata=data["metadata"]
+        metadata_json=data["metadata"]
     )
 
     db.add(observation)
