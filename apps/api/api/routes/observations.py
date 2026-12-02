@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from sqlalchemy.orm import Session
 
@@ -36,3 +36,30 @@ def get_observations(
     return db.query(
         Observation
     ).all()
+
+
+@router.get(
+    "/{observation_id}",
+    response_model=ObservationSchema
+)
+def get_observation(
+    observation_id: int,
+    db: Session = Depends(get_db)
+):
+
+    observation = db.query(
+        Observation
+    ).filter(
+        Observation.id == observation_id
+    ).first()
+
+
+    if observation is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Observation not found"
+        )
+
+
+    return observation
