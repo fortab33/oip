@@ -32,3 +32,39 @@ class Event(Base):
         JSON,
         nullable=True
     )
+
+
+class Observation(Base):
+
+    __tablename__ = "observations"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    source = Column(
+        String,
+        nullable=False
+    )
+
+    field = Column(
+        String,
+        nullable=False
+    )
+
+    value = Column(
+        String,
+        nullable=False
+    )
+
+    observed_at = Column(
+        DateTime,
+        nullable=False
+    )
+
+    metadata = Column(
+        JSON,
+        nullable=True
+    )
