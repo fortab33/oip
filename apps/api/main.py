@@ -1,9 +1,11 @@
 from fastapi import FastAPI
 
+from config import settings
+
 
 app = FastAPI(
-    title="OIP API",
-    version="0.1.0"
+    title=settings.app_name,
+    version=settings.app_version
 )
 
 
@@ -11,5 +13,6 @@ app = FastAPI(
 def health():
     return {
         "status": "ok",
-        "project": "OIP"
+        "project": settings.app_name,
+        "environment": settings.environment
     }
