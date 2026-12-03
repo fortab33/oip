@@ -1,10 +1,8 @@
+import "./App.css";
+import MainLayout from "./layouts/MainLayout";
+
 function App() {
-  return (
-    <div>
-      <h1>OIP Dashboard</h1>
-      <p>System Interface</p>
-    </div>
-  )
+  return <MainLayout />;
 }
 
-export default App
+export default App;
