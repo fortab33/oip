@@ -1,22 +1,30 @@
-from datetime import datetime
-
-from sqlalchemy.orm import Session
-
-from database.models import Event
+from database.models import MarketEvent
 
 
 def create_event(
-    db: Session,
-    event_type: str,
-    source: str,
-    data: dict
+    db,
+    *,
+    event_type,
+    source,
+    bookmaker=None,
+    market=None,
+    selection=None,
+    importance=0,
+    confidence=0,
+    observed_at=None,
+    payload=None,
 ):
 
-    event = Event(
+    event = MarketEvent(
         event_type=event_type,
         source=source,
-        created_at=datetime.utcnow(),
-        data=data
+        bookmaker=bookmaker,
+        market=market,
+        selection=selection,
+        importance=importance,
+        confidence=confidence,
+        observed_at=observed_at,
+        payload=payload,
     )
 
     db.add(event)

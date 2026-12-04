@@ -140,3 +140,65 @@ class JobExecution(Base):
         JSON,
         nullable=True
     )
+
+  class MarketEvent(Base):
+
+    __tablename__ = "market_events"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    event_type = Column(
+        String,
+        nullable=False,
+        index=True
+    )
+
+    source = Column(
+        String,
+        nullable=False,
+        index=True
+    )
+
+    bookmaker = Column(
+        String,
+        nullable=True,
+        index=True
+    )
+
+    market = Column(
+        String,
+        nullable=True,
+        index=True
+    )
+
+    selection = Column(
+        String,
+        nullable=True
+    )
+
+    importance = Column(
+        Integer,
+        nullable=False,
+        default=0
+    )
+
+    confidence = Column(
+        Integer,
+        nullable=False,
+        default=0
+    )
+
+    observed_at = Column(
+        DateTime,
+        nullable=False,
+        index=True
+    )
+
+    payload = Column(
+        JSON,
+        nullable=True
+    )
