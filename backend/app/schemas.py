@@ -94,3 +94,14 @@ class RuleMetricResponse(BaseModel):
     model_config = {
         "from_attributes": True
     }
+
+class BookmakerResponse(BaseModel):
+    id: int
+    name: str
+    country: str | None = None
+    website: str | None = None
+    active: bool
+
+    model_config = ConfigDict(
+        from_attributes=True
+    )

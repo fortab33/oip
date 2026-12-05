@@ -29,6 +29,7 @@ from .services.alert_service import (
 from .services.observation_service import create_observation
 from .services.pipeline_runner import run_demo_pipeline
 
+from .models import Bookmaker
 
 Base.metadata.create_all(bind=engine)
 
@@ -218,3 +219,16 @@ def run_pipeline(
     db: Session = Depends(get_db)
 ):
     return run_demo_pipeline(db)
+
+@app.get(
+    "/bookmakers",
+    response_model=list[BookmakerResponse],
+)
+def get_bookmakers(
+    db: Session = Depends(get_db),
+):
+    return (
+        db.query(Bookmaker)
+        .order_by(Bookmaker.name.asc())
+        .all()
+    )

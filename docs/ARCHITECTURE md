@@ -1,0 +1,358 @@
+OIP Architecture
+
+Overview
+
+Open Intelligence Platform (OIP) is a modular platform designed for collecting, processing and analyzing sports betting market data.
+
+The platform continuously monitors bookmakers, detects significant market changes, generates signals and alerts, and stores historical data for further analysis.
+
+The architecture is event-driven and designed to support future horizontal scaling.
+
+---
+
+High Level Architecture
+
+Bookmakers
+(API / Web Scraping)
+        │
+        ▼
+Collectors
+        │
+        ▼
+Normalization Engine
+        │
+        ▼
+Observations
+        │
+        ▼
+Event Engine
+        │
+        ▼
+Rule Engine
+        │
+        ├───────────────┐
+        ▼               ▼
+Signals         Rule Metrics
+        │
+        ▼
+Alert Engine
+        │
+        ▼
+Alerts
+        │
+        ▼
+Alert History
+        │
+        ▼
+Analytics
+        │
+        ▼
+Dashboard
+
+---
+
+System Components
+
+1. Collectors
+
+Collectors are responsible for acquiring data from external sources.
+
+Future collectors may include:
+
+- Bet365
+- Pinnacle
+- STS
+- Fortuna
+- Superbet
+- Betfair
+- API providers
+
+Collectors should never contain business logic.
+
+Their responsibility is only to retrieve raw market data.
+
+---
+
+2. Normalization Engine
+
+Every bookmaker exposes data differently.
+
+The normalization layer converts external data into a unified internal format.
+
+Example:
+
+External API
+        │
+        ▼
+Normalizer
+        │
+        ▼
+Observation
+
+This allows every downstream component to work with a consistent data model.
+
+---
+
+3. Observations
+
+Observation is the raw market information stored by the system.
+
+Example:
+
+- bookmaker
+- sport
+- league
+- match
+- market
+- selection
+- odds
+
+Observations represent facts.
+
+They do not contain business decisions.
+
+---
+
+4. Event Engine
+
+Events describe something that happened inside the system.
+
+Examples:
+
+- observation.created
+- odds.changed
+- market.closed
+- collector.failed
+
+Events provide an audit trail and allow future asynchronous processing.
+
+---
+
+5. Rule Engine
+
+The Rule Engine evaluates observations against predefined rules.
+
+Example rules:
+
+- High Odds
+- Sharp Odds Drop
+- Arbitrage Opportunity
+- Market Suspension
+- High Volatility
+
+The output of the Rule Engine is a Signal.
+
+---
+
+6. Signals
+
+Signals indicate that a predefined rule has been triggered.
+
+A signal is not yet an alert.
+
+It represents a detected condition that may require further evaluation.
+
+Example:
+
+Rule:
+Odds >= 2.00
+
+↓
+
+Signal:
+high_odds
+
+---
+
+7. Rule Metrics
+
+Every rule execution is measured.
+
+Collected metrics include:
+
+- signals created
+- alerts created
+- alerts resolved
+- rule accuracy
+
+These metrics allow evaluation of rule effectiveness over time.
+
+---
+
+8. Alert Engine
+
+The Alert Engine determines whether a signal should generate an operational alert.
+
+Future logic may include:
+
+- severity thresholds
+- confidence thresholds
+- duplicate suppression
+- correlation
+- cooldown periods
+
+---
+
+9. Alerts
+
+Alerts represent actionable events.
+
+Examples:
+
+- Sharp market movement
+- Arbitrage opportunity
+- Suspicious odds change
+- Market suspension
+
+Each alert has its own lifecycle.
+
+---
+
+10. Alert History
+
+Every action performed on an alert is stored.
+
+Examples:
+
+- created
+- acknowledged
+- resolved
+- reopened (planned)
+
+The history provides complete traceability.
+
+---
+
+11. Analytics
+
+Historical data enables advanced analysis.
+
+Examples:
+
+- odds movement trends
+- bookmaker comparison
+- market volatility
+- rule performance
+- alert statistics
+
+---
+
+12. Dashboard
+
+The web dashboard provides operational visibility.
+
+Planned modules:
+
+- Overview
+- Live Odds
+- Observations
+- Signals
+- Alerts
+- Rule Metrics
+- Historical Charts
+
+---
+
+13. AI Assistant (Planned)
+
+Artificial Intelligence will assist analysts by identifying patterns that are difficult to detect using static rules.
+
+Potential capabilities:
+
+- anomaly detection
+- trend prediction
+- rule recommendations
+- event summarization
+- market analysis
+- natural language reporting
+
+AI will complement the Rule Engine rather than replace it.
+
+---
+
+Processing Pipeline
+
+Collector
+
+↓
+
+Normalizer
+
+↓
+
+Observation
+
+↓
+
+Event
+
+↓
+
+Rule Engine
+
+↓
+
+Signal
+
+↓
+
+Alert Engine
+
+↓
+
+Alert
+
+↓
+
+Alert History
+
+↓
+
+Analytics
+
+↓
+
+Dashboard
+
+---
+
+Design Principles
+
+The platform is designed around the following principles:
+
+- Modular architecture
+- Event-driven processing
+- Separation of responsibilities
+- Extensibility
+- Historical traceability
+- API-first design
+- Scalability
+- AI-ready architecture
+
+---
+
+Current Implementation Status
+
+Implemented
+
+- Observation model
+- Event model
+- Signal model
+- Alert model
+- Alert History
+- Rule Metrics
+- Rule Engine
+- Alert Engine
+- REST API
+- Demo Collector
+
+Planned
+
+- Multiple bookmakers
+- Scheduler
+- PostgreSQL
+- Docker
+- Authentication
+- Dashboard
+- Analytics
+- AI Assistant

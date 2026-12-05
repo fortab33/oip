@@ -189,3 +189,21 @@ class RuleMetric(Base):
         default=datetime.utcnow,
         nullable=False
     )
+
+class Bookmaker(Base):
+    __tablename__ = "bookmakers"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    name = Column(String, unique=True, nullable=False)
+
+    country = Column(String, nullable=True)
+
+    website = Column(String, nullable=True)
+
+    active = Column(Boolean, default=True)
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+    )
