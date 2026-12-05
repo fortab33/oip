@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ObservationCreate(BaseModel):
@@ -21,9 +21,16 @@ class ObservationResponse(BaseModel):
     created_at: datetime
     metadata_json: dict[str, Any]
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = ConfigDict(from_attributes=True)
+
+
+class EventCreate(BaseModel):
+    event_type: str
+    source: str
+    importance: int = 0
+    confidence: int = 100
+    payload: dict[str, Any] = Field(default_factory=dict)
+    league_id: int | None = None
 
 
 class EventResponse(BaseModel):
@@ -34,10 +41,9 @@ class EventResponse(BaseModel):
     confidence: int
     created_at: datetime
     payload: dict[str, Any]
+    league_id: int | None = None
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SignalResponse(BaseModel):
@@ -50,9 +56,7 @@ class SignalResponse(BaseModel):
     created_at: datetime
     payload: dict[str, Any]
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AlertResponse(BaseModel):
@@ -65,9 +69,7 @@ class AlertResponse(BaseModel):
     created_at: datetime
     payload: dict[str, Any]
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AlertHistoryResponse(BaseModel):
@@ -78,9 +80,8 @@ class AlertHistoryResponse(BaseModel):
     action: str
     created_at: datetime
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = ConfigDict(from_attributes=True)
+
 
 class RuleMetricResponse(BaseModel):
     id: int
@@ -91,9 +92,15 @@ class RuleMetricResponse(BaseModel):
     accuracy: int
     created_at: datetime
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BookmakerCreate(BaseModel):
+    name: str
+    country: str | None = None
+    website: str | None = None
+    active: bool = True
+
 
 class BookmakerResponse(BaseModel):
     id: int
@@ -101,7 +108,76 @@ class BookmakerResponse(BaseModel):
     country: str | None = None
     website: str | None = None
     active: bool
+    created_at: datetime
 
-    model_config = ConfigDict(
-        from_attributes=True
-    )
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BookmakerUpdate(BaseModel):
+    name: str
+    country: str | None = None
+    website: str | None = None
+    active: bool = True
+
+
+class SportCreate(BaseModel):
+    name: str
+    slug: str
+
+
+class SportUpdate(BaseModel):
+    name: str
+    slug: str
+
+
+class SportResponse(BaseModel):
+    id: int
+    name: str
+    slug: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class LeagueCreate(BaseModel):
+    sport_id: int
+    name: str
+    slug: str
+
+
+class LeagueResponse(BaseModel):
+    id: int
+    sport_id: int
+    name: str
+    slug: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class MatchCreate(BaseModel):
+    league_id: int
+    home_team: str
+    away_team: str
+    start_time: datetime
+    status: str = "scheduled"
+
+
+class MatchUpdate(BaseModel):
+    league_id: int
+    home_team: str
+    away_team: str
+    start_time: datetime
+    status: str
+
+
+class MatchResponse(BaseModel):
+    id: int
+    league_id: int
+    home_team: str
+    away_team: str
+    start_time: datetime
+    status: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
