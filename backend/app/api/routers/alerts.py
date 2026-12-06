@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..models import Alert, AlertHistory
-from ..schemas import (
+from ...models import Alert, AlertHistory
+from ...schemas import (
     AlertHistoryResponse,
     AlertResponse,
 )
-from ..services.alert_service import (
+from ...services.alert_service import (
     acknowledge_alert,
     resolve_alert,
 )

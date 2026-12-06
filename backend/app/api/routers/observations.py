@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..models import Observation
-from ..schemas import (
+from ...models import Observation
+from ...schemas import (
     ObservationCreate,
     ObservationResponse,
 )
-from ..services.observation_service import create_observation
+from ...services.observation_service import create_observation
 
 
 router = APIRouter(

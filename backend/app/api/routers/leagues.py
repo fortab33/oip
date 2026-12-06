@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..schemas import (
+from ...schemas import (
     LeagueCreate,
     LeagueResponse,
 )
 
-from ..services.league_service import (
+from ...services.league_service import (
     create_league,
     get_leagues,
 )

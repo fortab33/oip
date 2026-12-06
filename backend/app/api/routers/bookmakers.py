@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..schemas import (
+from ...schemas import (
     BookmakerCreate,
     BookmakerUpdate,
     BookmakerResponse,
 )
-from ..services.bookmaker_service import (
+from ...services.bookmaker_service import (
     create_bookmaker,
     delete_bookmaker,
     get_bookmaker,

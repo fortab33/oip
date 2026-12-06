@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..schemas import (
+from ...schemas import (
     MatchCreate,
     MatchResponse,
 )
-from ..services.match_service import (
+from ...services.match_service import (
     create_match,
     get_matches,
 )

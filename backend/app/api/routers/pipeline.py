@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..schemas import ObservationResponse
-from ..services.pipeline_runner import run_demo_pipeline
+from ...schemas import ObservationResponse
+from ...services.pipeline_runner import run_demo_pipeline
 
 
 router = APIRouter(

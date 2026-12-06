@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..schemas import (
+from ...schemas import (
     EventCreate,
     EventResponse,
 )
-from ..services.event_service import create_event
-from ..models import Event
+from ...services.event_service import create_event
+from ...models import Event
 
 
 router = APIRouter(

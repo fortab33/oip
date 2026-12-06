@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_db
-from ..models import Signal
-from ..schemas import SignalResponse
+from ...models import Signal
+from ...schemas import SignalResponse
 
 
 router = APIRouter(

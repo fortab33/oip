@@ -3,7 +3,7 @@ from random import randint
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import (
+from .api.routers import (
     alerts,
     bookmakers,
     events,
@@ -16,7 +16,10 @@ from .routers import (
     sports,
 )
 
-app = FastAPI(title="OIP API")
+app = FastAPI(
+    title="OIP API",
+    version="1.0.0",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,6 +37,7 @@ app.add_middleware(
 def root():
     return {
         "message": "Open Intelligence Platform API",
+        "version": "1.0.0",
     }
 
 
