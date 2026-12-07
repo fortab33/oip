@@ -2,7 +2,10 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from ..models import OddsHistory
+from ..models import (
+    OddsHistory,
+    MarketStateHistory,
+)
 
 
 def get_odds_history(
@@ -119,3 +122,38 @@ def get_market_history(
         period=period,
         limit=limit,
     )
+
+
+def get_market_state_history(
+    db: Session,
+    *,
+    match_id: int,
+    market: str | None = None,
+    selection: str | None = None,
+    limit: int | None = None,
+):
+
+    query = db.query(
+        MarketStateHistory
+    ).filter(
+        MarketStateHistory.match_id == match_id,
+    )
+
+    if market is not None:
+        query = query.filter(
+            MarketStateHistory.market == market,
+        )
+
+    if selection is not None:
+        query = query.filter(
+            MarketStateHistory.selection == selection,
+        )
+
+    query = query.order_by(
+        MarketStateHistory.created_at.asc(),
+    )
+
+    if limit is not None:
+        query = query.limit(limit)
+
+    return query.all()

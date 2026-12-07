@@ -1,4 +1,7 @@
-from ..analytics.market_context import MarketContext
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..analytics.market_context import MarketContext
 
 
 class SteamMoveDetector:
@@ -8,7 +11,7 @@ class SteamMoveDetector:
     def detect(
         self,
         db,
-        context: MarketContext,
+        context: "MarketContext",
     ):
         history = context.history
 
@@ -34,7 +37,14 @@ class SteamMoveDetector:
         if momentum_score < 75:
             return None
 
-        if consensus_percent < 70:
+        print(
+            "[STEAM_DEBUG]",
+            momentum_score,
+            consensus_percent,
+            leader_weight,
+        )
+      
+        if consensus_percent < 50:
             return None
 
         if leader_weight < 50:

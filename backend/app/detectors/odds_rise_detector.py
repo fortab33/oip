@@ -1,4 +1,7 @@
-from ..analytics.market_context import MarketContext
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+  from ..analytics.market_context import MarketContext
 
 
 class OddsRiseDetector:
@@ -8,7 +11,7 @@ class OddsRiseDetector:
     def detect(
         self,
         db,
-        context: MarketContext,
+        context: "MarketContext",
     ):
         history = context.history
 

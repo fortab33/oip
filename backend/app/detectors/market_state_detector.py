@@ -27,15 +27,16 @@ class MarketStateDetector:
             context.market_state,
         )
 
+        if not transition:
+            return None
+
         if transition in (
             "INITIAL",
             "NO_CHANGE",
         ):
             return None
 
-        if transition.endswith(
-            "TO_STEAM"
-        ):
+        if transition.endswith("TO_STEAM"):
             return {
                 "signal_type": "STEAM_MOVE",
                 "source": "MARKET_STATE",
@@ -68,7 +69,11 @@ class MarketStateDetector:
                     "match_id": history.match_id,
                     "market": history.market,
                     "selection": history.selection,
-                    "previous_state": previous.state,
+                    "previous_state": (
+                        previous.state
+                        if previous
+                        else None
+                    ),
                     "current_state": context.market_state,
                     "transition": transition,
                     "history_id": history.id,

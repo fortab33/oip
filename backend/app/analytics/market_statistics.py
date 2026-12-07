@@ -3,19 +3,41 @@ from statistics import mean, median, pstdev
 from ..models import OddsHistory
 
 
+def _get_odds_value(value):
+
+    if value is None:
+        return None
+
+    if hasattr(value, "odds"):
+        return float(value.odds)
+
+    return float(value)
+
+
+
 def _values(
     histories: list[OddsHistory],
 ):
-    return [
-        h.current_odds
-        for h in histories
-        if h.current_odds is not None
-    ]
+
+    values = []
+
+    for h in histories:
+
+        value = _get_odds_value(
+            h.current_odds
+        )
+
+        if value is not None:
+            values.append(value)
+
+    return values
+
 
 
 def average_odds(
     histories: list[OddsHistory],
 ):
+
     values = _values(histories)
 
     if not values:
@@ -27,9 +49,11 @@ def average_odds(
     )
 
 
+
 def median_odds(
     histories: list[OddsHistory],
 ):
+
     values = _values(histories)
 
     if not values:
@@ -41,9 +65,11 @@ def median_odds(
     )
 
 
+
 def minimum_odds(
     histories: list[OddsHistory],
 ):
+
     values = _values(histories)
 
     if not values:
@@ -52,9 +78,11 @@ def minimum_odds(
     return min(values)
 
 
+
 def maximum_odds(
     histories: list[OddsHistory],
 ):
+
     values = _values(histories)
 
     if not values:
@@ -63,9 +91,11 @@ def maximum_odds(
     return max(values)
 
 
+
 def odds_range(
     histories: list[OddsHistory],
 ):
+
     values = _values(histories)
 
     if not values:
@@ -77,9 +107,11 @@ def odds_range(
     )
 
 
+
 def standard_deviation(
     histories: list[OddsHistory],
 ):
+
     values = _values(histories)
 
     if len(values) < 2:
@@ -91,9 +123,11 @@ def standard_deviation(
     )
 
 
+
 def volatility_score(
     histories: list[OddsHistory],
 ):
+
     deviation = standard_deviation(
         histories,
     )
@@ -116,28 +150,37 @@ def volatility_score(
     return 0
 
 
+
 def statistics(
     histories: list[OddsHistory],
 ):
+
     return {
+
         "average_odds": average_odds(
             histories,
         ),
+
         "median_odds": median_odds(
             histories,
         ),
+
         "minimum_odds": minimum_odds(
             histories,
         ),
+
         "maximum_odds": maximum_odds(
             histories,
         ),
+
         "odds_range": odds_range(
             histories,
         ),
+
         "standard_deviation": standard_deviation(
             histories,
         ),
+
         "volatility_score": volatility_score(
             histories,
         ),

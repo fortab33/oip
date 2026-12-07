@@ -9,7 +9,9 @@ from ...services.history_query_service import (
     get_market_history,
     get_match_history,
     get_odds_history,
+    get_market_state_history,
 )
+
 
 router = APIRouter(
     prefix="/history",
@@ -87,5 +89,22 @@ def market_history(
         selection=selection,
         line=line,
         period=period,
+        limit=limit,
+    )
+
+
+@router.get("/market-state/{match_id}")
+def market_state_history(
+    match_id: int,
+    market: str | None = Query(default=None),
+    selection: str | None = Query(default=None),
+    limit: int | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    return get_market_state_history(
+        db=db,
+        match_id=match_id,
+        market=market,
+        selection=selection,
         limit=limit,
     )

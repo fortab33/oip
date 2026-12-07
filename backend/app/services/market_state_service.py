@@ -3,56 +3,28 @@ from sqlalchemy.orm import Session
 from ..models import MarketStateHistory
 
 
-def detect_market_state(
-    old_odds: float,
-    new_odds: float,
-    delta: float,
-    delta_percent: float,
-    movement: str,
-    seconds: float | None = None,
-    velocity: float | None = None,
-    bookmaker_weight: float | None = None,
-    sharp_score: float | None = None,
-):
-    """
-    Określa stan rynku na podstawie ruchu kursów.
-    """
-
-    if delta_percent <= -10:
-        return "STEAM_MOVE"
-
-    if delta_percent <= -5:
-        return "ODDS_DROP"
-
-    if delta_percent >= 5:
-        return "ODDS_RISE"
-
-    if velocity is not None and velocity > 0.05:
-        return "FAST_MOVE"
-
-    if movement != "STABLE":
-        return "LINE_SHIFT"
-
-    return "STABLE"
-
-
-
 def save_market_state(
     db: Session,
+    *,
     match_id: int,
+    bookmaker_id: int,
     market: str,
     selection: str,
+    line: float | None = None,
     state: str,
-    old_odds: float,
-    new_odds: float,
+    confidence: float = 0,
+    source: str = "detector",
 ):
+
     history = MarketStateHistory(
         match_id=match_id,
+        bookmaker_id=bookmaker_id,
         market=market,
         selection=selection,
+        line=line,
         state=state,
-        old_odds=old_odds,
-        new_odds=new_odds,
+        confidence=confidence,
+        source=source,
     )
 
     db.add(history)
@@ -69,6 +41,7 @@ def get_previous_market_state(
     market: str,
     selection: str,
 ):
+
     return (
         db.query(MarketStateHistory)
         .filter(
@@ -77,18 +50,17 @@ def get_previous_market_state(
             MarketStateHistory.selection == selection,
         )
         .order_by(
-            MarketStateHistory.created_at.desc()
+            MarketStateHistory.id.desc()
         )
         .first()
     )
+
+
 
 def detect_state_transition(
     previous_state: str | None,
     current_state: str,
 ):
-    """
-    Wykrywa zmianę fazy rynku.
-    """
 
     if previous_state is None:
         return None
@@ -96,8 +68,32 @@ def detect_state_transition(
     if previous_state == current_state:
         return None
 
-    return {
-        "from": previous_state,
-        "to": current_state,
-        "transition": f"{previous_state}_TO_{current_state}",
-    }
+    return f"{previous_state}_TO_{current_state}"
+
+
+
+def detect_market_state(
+    old_odds: float,
+    new_odds: float,
+    delta: float,
+    delta_percent: float,
+    movement: str,
+    seconds: float | None = None,
+    velocity=None,
+    bookmaker_weight=None,
+    sharp_score=None,
+):
+
+    if delta_percent <= -10:
+        return "STEAM"
+
+    if delta_percent <= -5:
+        return "ACTIVE"
+
+    if delta_percent >= 5:
+        return "REVERSAL"
+
+    if movement != "STABLE":
+        return "ACTIVE"
+
+    return "NORMAL"
