@@ -54,6 +54,19 @@ class OddsHistory(Base):
         nullable=False,
     )
 
+    line = Column(
+        Float,
+        nullable=True,
+        index=True,
+    )
+
+    period = Column(
+        String,
+        nullable=False,
+        default="FT",
+        index=True,
+    )
+
     previous_odds = Column(
         Float,
         nullable=False,

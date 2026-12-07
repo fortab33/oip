@@ -3,9 +3,68 @@ from sqlalchemy.orm import Session
 from ..models import MarketStateHistory
 
 
+def detect_market_state(
+    old_odds: float,
+    new_odds: float,
+    delta: float,
+    delta_percent: float,
+    movement: str,
+    seconds: float | None = None,
+    velocity: float | None = None,
+    bookmaker_weight: float | None = None,
+    sharp_score: float | None = None,
+):
+    """
+    Określa stan rynku na podstawie ruchu kursów.
+    """
+
+    if delta_percent <= -10:
+        return "STEAM_MOVE"
+
+    if delta_percent <= -5:
+        return "ODDS_DROP"
+
+    if delta_percent >= 5:
+        return "ODDS_RISE"
+
+    if velocity is not None and velocity > 0.05:
+        return "FAST_MOVE"
+
+    if movement != "STABLE":
+        return "LINE_SHIFT"
+
+    return "STABLE"
+
+
+
+def save_market_state(
+    db: Session,
+    match_id: int,
+    market: str,
+    selection: str,
+    state: str,
+    old_odds: float,
+    new_odds: float,
+):
+    history = MarketStateHistory(
+        match_id=match_id,
+        market=market,
+        selection=selection,
+        state=state,
+        old_odds=old_odds,
+        new_odds=new_odds,
+    )
+
+    db.add(history)
+    db.commit()
+    db.refresh(history)
+
+    return history
+
+
+
 def get_previous_market_state(
     db: Session,
-    *,
     match_id: int,
     market: str,
     selection: str,
@@ -18,67 +77,27 @@ def get_previous_market_state(
             MarketStateHistory.selection == selection,
         )
         .order_by(
-            MarketStateHistory.id.desc()
+            MarketStateHistory.created_at.desc()
         )
         .first()
     )
-
 
 def detect_state_transition(
     previous_state: str | None,
     current_state: str,
 ):
+    """
+    Wykrywa zmianę fazy rynku.
+    """
+
     if previous_state is None:
-        return "INITIAL"
+        return None
 
     if previous_state == current_state:
-        return "NO_CHANGE"
-
-    return f"{previous_state}_TO_{current_state}"
-
-
-def save_market_state(
-    db: Session,
-    *,
-    match_id: int,
-    market: str,
-    selection: str,
-    state: str,
-):
-    previous = get_previous_market_state(
-        db,
-        match_id=match_id,
-        market=market,
-        selection=selection,
-    )
-
-    transition = detect_state_transition(
-        previous.state if previous else None,
-        state,
-    )
-
-    print(
-        "[MARKET_STATE]",
-        match_id,
-        market,
-        selection,
-        previous.state if previous else None,
-        "->",
-        state,
-        transition,
-    )
-
-    row = MarketStateHistory(
-        match_id=match_id,
-        market=market,
-        selection=selection,
-        state=state,
-    )
-
-    db.add(row)
-    db.flush()
+        return None
 
     return {
-        "row": row,
-        "transition": transition,
+        "from": previous_state,
+        "to": current_state,
+        "transition": f"{previous_state}_TO_{current_state}",
     }

@@ -11,6 +11,8 @@ def create_odds(
     bookmaker_id: int,
     market: str,
     selection: str,
+    line: float | None = None,
+    period: str = "FT",
     odds_value: float,
 ):
     odds = Odds(
@@ -18,6 +20,8 @@ def create_odds(
         bookmaker_id=bookmaker_id,
         market=market,
         selection=selection,
+        line=line,
+        period=period,
         odds=odds_value,
     )
 
@@ -35,6 +39,8 @@ def get_or_create_odds(
     bookmaker_id: int,
     market: str,
     selection: str,
+    line: float | None = None,
+    period: str = "FT",
     odds_value: float,
 ):
 
@@ -45,6 +51,8 @@ def get_or_create_odds(
             Odds.bookmaker_id == bookmaker_id,
             Odds.market == market,
             Odds.selection == selection,
+            Odds.line == line,
+            Odds.period == period,
         )
         .first()
     )
@@ -56,6 +64,8 @@ def get_or_create_odds(
             bookmaker_id=bookmaker_id,
             market=market,
             selection=selection,
+            line=line,
+            period=period,
             odds_value=odds_value,
         )
 
@@ -76,5 +86,9 @@ def get_or_create_odds(
             odds_value,
             source="SharpAPI",
         )
+
+        odds.odds = odds_value
+        db.commit()
+        db.refresh(odds)
 
     return odds

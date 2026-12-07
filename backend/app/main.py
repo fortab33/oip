@@ -14,17 +14,19 @@ from .api.routers import (
     alerts,
     bookmakers,
     events,
+    history,
     leagues,
     matches,
     metrics,
     observations,
     pipeline,
-    signals,
-    sports,
     providers,
     quota,
+    signals,
+    sports,
 )
 
+from .api.routers import chart
 
 Base.metadata.create_all(
     bind=engine,
@@ -33,12 +35,17 @@ Base.metadata.create_all(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+
+    print("[LIFESPAN] starting scheduler")
+
     scheduler_thread = threading.Thread(
         target=run_scheduler,
         daemon=True,
     )
 
     scheduler_thread.start()
+
+    print("[LIFESPAN] scheduler started")
 
     yield
 
@@ -92,3 +99,5 @@ app.include_router(leagues.router)
 app.include_router(matches.router)
 app.include_router(providers.router)
 app.include_router(quota.router)
+app.include_router(history.router)
+app.include_router(chart.router)

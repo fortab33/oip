@@ -49,6 +49,19 @@ class Odds(Base):
         nullable=False,
     )
 
+    line = Column(
+        Float,
+        nullable=True,
+        index=True,
+    )
+
+    period = Column(
+        String,
+        nullable=False,
+        default="FT",
+        index=True,
+    )
+
     odds = Column(
         Float,
         nullable=False,

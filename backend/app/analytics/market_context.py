@@ -9,6 +9,10 @@ from .market_consensus import consensus
 from .market_momentum import momentum
 from .market_statistics import statistics
 from .state_confidence import calculate_state_confidence
+from .cross_market import (
+    build_cross_market_context,
+    calculate_cross_market_confirmation,
+)
 from ..services.market_state_service import save_market_state
 
 
@@ -31,6 +35,10 @@ class MarketContext:
     consensus: dict
 
     bookmaker_leader: dict
+
+    cross_market: list[dict]
+
+    cross_market_confirmation: dict
 
     market_state: str
 
@@ -120,13 +128,11 @@ def calculate_market_state(
         "FLAT",
     )
 
-
     if (
         momentum_score >= 85
         and direction != "FLAT"
     ):
         return "STEAM"
-
 
     if (
         previous_state == "STEAM"
@@ -134,21 +140,17 @@ def calculate_market_state(
     ):
         return "REVERSAL"
 
-
     if volatility >= 65:
         return "VOLATILE"
 
-
     if momentum_score >= 55:
         return "ACTIVE"
-
 
     if consensus_data.get(
         "consensus_percent",
         0,
     ) < 50:
         return "SPLIT"
-
 
     return "NORMAL"
 
@@ -165,18 +167,15 @@ def build_market_context(
         history.selection,
     )
 
-
     previous_history = get_previous_history(
         db,
         history,
     )
 
-
     recent_histories = get_recent_histories(
         db,
         history,
     )
-
 
     statistics_data = statistics(
         recent_histories
@@ -192,6 +191,17 @@ def build_market_context(
 
     leader_data = bookmaker_leader(
         recent_histories
+    )
+
+
+    cross_market_data = build_cross_market_context(
+        db,
+        history,
+    )
+
+
+    cross_market_confirmation = calculate_cross_market_confirmation(
+        cross_market_data,
     )
 
 
@@ -234,6 +244,12 @@ def build_market_context(
     )
 
 
+    print(
+        "[CROSS_MARKET]",
+        cross_market_confirmation,
+    )
+
+
     save_market_state(
         db,
         match_id=history.match_id,
@@ -251,6 +267,8 @@ def build_market_context(
         momentum=momentum_data,
         consensus=consensus_data,
         bookmaker_leader=leader_data,
+        cross_market=cross_market_data,
+        cross_market_confirmation=cross_market_confirmation,
         market_state=market_state,
         state_confidence=state_confidence,
     )
@@ -267,19 +285,16 @@ def detect_market_transition(
     ):
         return "REVERSAL"
 
-
     if (
         previous_state == "STEAM"
         and current_state == "ACTIVE"
     ):
         return "PRESSURE"
 
-
     if (
         previous_state == "ACTIVE"
         and current_state == "NORMAL"
     ):
         return "STABLE"
-
 
     return current_state
