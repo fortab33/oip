@@ -1,7 +1,14 @@
 from random import randint
+from contextlib import asynccontextmanager
+import threading
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from .database import engine, Base
+from . import models
+
+from .scheduler.runner import run_scheduler
 
 from .api.routers import (
     alerts,
@@ -14,12 +21,34 @@ from .api.routers import (
     pipeline,
     signals,
     sports,
+    providers,
+    quota,
 )
+
+
+Base.metadata.create_all(
+    bind=engine,
+)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler_thread = threading.Thread(
+        target=run_scheduler,
+        daemon=True,
+    )
+
+    scheduler_thread.start()
+
+    yield
+
 
 app = FastAPI(
     title="OIP API",
     version="1.0.0",
+    lifespan=lifespan,
 )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -61,3 +90,5 @@ app.include_router(pipeline.router)
 app.include_router(sports.router)
 app.include_router(leagues.router)
 app.include_router(matches.router)
+app.include_router(providers.router)
+app.include_router(quota.router)

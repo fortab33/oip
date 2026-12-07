@@ -70,3 +70,29 @@ def delete_bookmaker(
 ):
     db.delete(bookmaker)
     db.commit()
+
+def get_or_create_bookmaker(
+    db: Session,
+    name: str,
+):
+    bookmaker = (
+        db.query(Bookmaker)
+        .filter(
+            Bookmaker.name == name,
+        )
+        .first()
+    )
+
+    if bookmaker:
+        return bookmaker
+
+    bookmaker = Bookmaker(
+        name=name,
+        active=True,
+    )
+
+    db.add(bookmaker)
+    db.commit()
+    db.refresh(bookmaker)
+
+    return bookmaker

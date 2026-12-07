@@ -9,8 +9,6 @@ from .metrics_service import (
 )
 
 
-
-
 def create_signal(
     db: Session,
     *,
@@ -21,7 +19,6 @@ def create_signal(
     reason: str,
     payload: dict | None = None,
 ):
-
     signal = Signal(
         signal_type=signal_type,
         source=source,
@@ -35,12 +32,10 @@ def create_signal(
     db.commit()
     db.refresh(signal)
 
-
     increment_signal(
         db,
         rule_name=reason,
     )
-
 
     signal_data = {
         "signal_type": signal.signal_type,
@@ -53,23 +48,16 @@ def create_signal(
 
     alerts = evaluate_signal(signal_data)
 
-
-    for alert in alerts:
-        create_alert(
+    if alerts:
+        created = create_alert(
             db,
-            alert_type=alert["alert_type"],
-            source=alert["source"],
-            priority=alert["priority"],
-            status=alert["status"],
-            reason=alert["reason"],
-            payload=alert["payload"],
+            signal,
         )
 
-        increment_alert(
-            db,
-            rule_name=reason,
-        )
-
-
+        if created:
+            increment_alert(
+                db,
+                rule_name=reason,
+            )
 
     return signal

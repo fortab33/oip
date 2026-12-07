@@ -8,7 +8,12 @@ def evaluate_signal(
 
     importance = signal.get(
         "importance",
-        0
+        0,
+    )
+
+    payload = signal.get(
+        "payload",
+        {},
     )
 
     if importance >= 70:
@@ -16,12 +21,14 @@ def evaluate_signal(
         alerts.append(
             {
                 "alert_type": "priority.alert",
-                "source": signal.get("source"),
+                "source": signal.get(
+                    "source"
+                ),
                 "priority": "high",
                 "status": "new",
                 "reason": signal.get(
                     "reason",
-                    "high_importance_signal"
+                    "high_importance_signal",
                 ),
                 "payload": {
                     "signal_type": signal.get(
@@ -30,6 +37,21 @@ def evaluate_signal(
                     "importance": importance,
                     "confidence": signal.get(
                         "confidence"
+                    ),
+                    "sharp_score": payload.get(
+                        "sharp_score"
+                    ),
+                    "velocity": payload.get(
+                        "velocity"
+                    ),
+                    "bookmaker_weight": payload.get(
+                        "bookmaker_weight"
+                    ),
+                    "movement": payload.get(
+                        "movement"
+                    ),
+                    "market_state": payload.get(
+                        "market_state"
                     ),
                 },
             }

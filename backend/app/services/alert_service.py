@@ -1,99 +1,108 @@
 from sqlalchemy.orm import Session
 
-from ..models import Alert, AlertHistory
+from ..models import Signal, Alert
+
+
+MIN_IMPORTANCE = 70
+
+
+def _is_duplicate_alert(
+    db: Session,
+    signal: Signal,
+):
+    payload = signal.payload or {}
+
+    history_id = payload.get(
+        "history_id"
+    )
+
+    match_id = payload.get(
+        "match_id"
+    )
+
+    alerts = (
+        db.query(Alert)
+        .filter(
+            Alert.alert_type == signal.signal_type,
+            Alert.source == signal.source,
+            Alert.reason == signal.reason,
+            Alert.status == "new",
+        )
+        .all()
+    )
+
+    for alert in alerts:
+        alert_payload = alert.payload or {}
+
+        if (
+            alert_payload.get("history_id") == history_id
+            and alert_payload.get("match_id") == match_id
+        ):
+            return True
+
+    return False
 
 
 def create_alert(
     db: Session,
-    *,
-    alert_type: str,
-    source: str,
-    priority: str,
-    status: str = "new",
-    reason: str,
-    payload: dict | None = None,
+    signal: Signal,
 ):
+    if signal.importance < MIN_IMPORTANCE:
+        return None
+
+    if _is_duplicate_alert(
+        db,
+        signal,
+    ):
+        return None
+
     alert = Alert(
-        alert_type=alert_type,
-        source=source,
-        priority=priority,
-        status=status,
-        reason=reason,
-        payload=payload or {},
+        alert_type=signal.signal_type,
+        source=signal.source,
+        priority="high",
+        status="new",
+        reason=signal.reason,
+        payload=signal.payload,
     )
 
     db.add(alert)
+
     db.commit()
+
     db.refresh(alert)
-
-    history = AlertHistory(
-        alert_id=alert.id,
-        old_status="created",
-        new_status=status,
-        action="create",
-    )
-
-    db.add(history)
-    db.commit()
 
     return alert
 
 
-def update_alert_status(
+def create_alert_from_signal(
     db: Session,
-    *,
-    alert_id: int,
-    status: str,
-    action: str,
+    signal: Signal,
 ):
-    alert = (
-        db.query(Alert)
-        .filter(Alert.id == alert_id)
-        .first()
+    return create_alert(
+        db,
+        signal,
     )
-
-    if alert is None:
-        return None
-
-    old_status = alert.status
-
-    alert.status = status
-
-    db.commit()
-    db.refresh(alert)
-
-    history = AlertHistory(
-        alert_id=alert.id,
-        old_status=old_status,
-        new_status=status,
-        action=action,
-    )
-
-    db.add(history)
-    db.commit()
-
-    return alert
 
 
 def acknowledge_alert(
     db: Session,
-    alert_id: int,
+    alert: Alert,
 ):
-    return update_alert_status(
-        db,
-        alert_id=alert_id,
-        status="acknowledged",
-        action="acknowledge",
-    )
+    alert.status = "acknowledged"
+
+    db.commit()
+    db.refresh(alert)
+
+    return alert
 
 
 def resolve_alert(
     db: Session,
-    alert_id: int,
+    alert: Alert,
 ):
-    return update_alert_status(
-        db,
-        alert_id=alert_id,
-        status="resolved",
-        action="resolve",
-    )
+    alert.status = "resolved"
+
+    db.commit()
+    db.refresh(alert)
+
+    return alert

@@ -223,6 +223,12 @@ class Bookmaker(Base):
         cascade="all, delete-orphan",
     )
 
+    odds_history = relationship(
+        "OddsHistory",
+        back_populates="bookmaker",
+        cascade="all, delete-orphan",
+    )
+
 
 class Sport(Base):
     __tablename__ = "sports"
@@ -366,6 +372,12 @@ class Match(Base):
         cascade="all, delete-orphan",
     )
 
+    odds_history = relationship(
+        "OddsHistory",
+        back_populates="match",
+        cascade="all, delete-orphan",
+    )
+
 
 class Odds(Base):
     __tablename__ = "odds"
@@ -429,4 +441,107 @@ class Odds(Base):
     bookmaker = relationship(
         "Bookmaker",
         back_populates="odds",
+    )
+
+    odds_history = relationship(
+        "OddsHistory",
+        back_populates="odds",
+        cascade="all, delete-orphan",
+    )
+
+
+class OddsHistory(Base):
+    __tablename__ = "odds_history"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    odds_id = Column(
+        Integer,
+        ForeignKey("odds.id"),
+        nullable=False,
+        index=True,
+    )
+
+    match_id = Column(
+        Integer,
+        ForeignKey("matches.id"),
+        nullable=False,
+        index=True,
+    )
+
+    bookmaker_id = Column(
+        Integer,
+        ForeignKey("bookmakers.id"),
+        nullable=False,
+        index=True,
+    )
+
+    market = Column(
+        String,
+        nullable=False,
+    )
+
+    selection = Column(
+        String,
+        nullable=False,
+    )
+
+    previous_odds = Column(
+        Float,
+        nullable=False,
+    )
+
+    current_odds = Column(
+        Float,
+        nullable=False,
+    )
+
+    delta = Column(
+        Float,
+        nullable=False,
+    )
+
+    delta_percent = Column(
+        Float,
+        nullable=False,
+    )
+
+    movement = Column(
+        String,
+        nullable=False,
+    )
+
+    strength = Column(
+        String,
+        nullable=False,
+    )
+
+    source = Column(
+        String,
+        nullable=False,
+    )
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    odds = relationship(
+        "Odds",
+        back_populates="odds_history",
+    )
+
+    match = relationship(
+        "Match",
+        back_populates="odds_history",
+    )
+
+    bookmaker = relationship(
+        "Bookmaker",
+        back_populates="odds_history",
     )
